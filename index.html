@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Previsão do Tempo Interativa</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <div class="container">
+        <div class="search-container">
+            <input type="text" id="city-input" placeholder="Digite o nome de uma cidade...">
+            <button id="search-btn">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+
+        <div id="weather-data" class="hide">
+            <div class="city-info">
+                <h2>
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span id="city-name"></span>, <span id="country-flag"></span>
+                </h2>
+                <p id="local-time"></p>
+            </div>
+            
+            <div class="weather-main">
+                <img id="weather-icon" src="" alt="Ícone da condição do tempo">
+                <p id="temperature"><span></span>&deg;C</p>
+            </div>
+
+            <p id="weather-description"></p>
+
+            <div class="weather-details">
+                <div class="detail">
+                    <i class="fa-solid fa-droplet"></i>
+                    <p>Umidade: <span id="humidity"></span>%</p>
+                </div>
+                <div class="detail">
+                    <i class="fa-solid fa-wind"></i>
+                    <p>Vento: <span id="wind-speed"></span> km/h</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="error-message" class="hide">
+            <p>Não foi possível encontrar a cidade. Por favor, tente novamente.</p>
+        </div>
+    </div>
+
+</body>
+</html>
