@@ -1,57 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Previsão do Tempo Interativa</title>
-    <link rel="stylesheet" href="style.css">
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    
-    <script src="script.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consulte as condições atuais do tempo e a hora local de uma cidade.">
+  <title>Site Clima | Tempo agora</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
 </head>
 <body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">Site Clima</p>
+      <h1>Tempo agora</h1>
+      <p class="intro">Veja como está o tempo em qualquer cidade.</p>
+    </header>
 
-    <div class="container">
-        <div class="search-container">
-            <input type="text" id="city-input" placeholder="Digite o nome de uma cidade...">
-            <button id="search-btn">
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </button>
-        </div>
+    <form id="city-form" role="search">
+      <label for="city-input">Cidade</label>
+      <div class="search-row">
+        <input id="city-input" name="city" type="search" autocomplete="off"
+          maxlength="100" placeholder="Ex.: São Paulo" required>
+        <button type="submit">Buscar</button>
+      </div>
+    </form>
 
-        <div id="weather-data" class="hide">
-            <div class="city-info">
-                <h2>
-                    <i class="fa-solid fa-location-dot"></i>
-                    <span id="city-name"></span>, <span id="country-flag"></span>
-                </h2>
-                <p id="local-time"></p>
-            </div>
-            
-            <div class="weather-main">
-                <img id="weather-icon" src="" alt="Ícone da condição do tempo">
-                <p id="temperature"><span></span>&deg;C</p>
-            </div>
+    <p id="status" class="feedback" role="status"></p>
+    <p id="error-message" class="feedback error" role="alert"></p>
 
-            <p id="weather-description"></p>
+    <section id="matches" aria-labelledby="matches-heading" hidden>
+      <h2 id="matches-heading">Escolha uma cidade</h2>
+      <ul id="match-list"></ul>
+    </section>
 
-            <div class="weather-details">
-                <div class="detail">
-                    <i class="fa-solid fa-droplet"></i>
-                    <p>Umidade: <span id="humidity"></span>%</p>
-                </div>
-                <div class="detail">
-                    <i class="fa-solid fa-wind"></i>
-                    <p>Vento: <span id="wind-speed"></span> km/h</p>
-                </div>
-            </div>
-        </div>
+    <section id="weather-data" aria-labelledby="city-name" hidden>
+      <h2 id="city-name"></h2>
+      <p class="muted">Hora local: <time id="local-time"></time></p>
+      <div class="weather-main">
+        <span id="weather-icon" aria-hidden="true"></span>
+        <p id="temperature"></p>
+      </div>
+      <p id="weather-description"></p>
+      <dl class="weather-details">
+        <div><dt>Sensação</dt><dd id="apparent"></dd></div>
+        <div><dt>Umidade</dt><dd id="humidity"></dd></div>
+        <div><dt>Vento</dt><dd id="wind-speed"></dd></div>
+      </dl>
+    </section>
 
-        <div id="error-message" class="hide">
-            <p>Não foi possível encontrar a cidade. Por favor, tente novamente.</p>
-        </div>
-    </div>
-
+    <footer>Dados meteorológicos: <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
+  </main>
 </body>
 </html>

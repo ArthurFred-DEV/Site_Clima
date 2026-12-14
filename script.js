@@ -1,137 +1,134 @@
-// Selecionando os elementos do HTML que vamos manipular
-const cityInput = document.querySelector("#city-input");
-const searchBtn = document.querySelector("#search-btn");
+import { cityLabel, formatReading, getCurrentWeather, localClock, searchCities, weatherCondition }
+  from "./weather.mjs";
 
-const weatherDataContainer = document.querySelector("#weather-data");
-const errorMessageContainer = document.querySelector("#error-message");
+const element = (id) => document.getElementById(id);
+const form = element("city-form");
+const input = element("city-input");
+const status = element("status");
+const errorMessage = element("error-message");
+const matches = element("matches");
+const matchList = element("match-list");
+const card = element("weather-data");
+let currentRequest;
+let clockTimer;
 
-const cityNameElement = document.querySelector("#city-name");
-const countryFlagElement = document.querySelector("#country-flag");
-const localTimeElement = document.querySelector("#local-time");
-const weatherIconElement = document.querySelector("#weather-icon");
-const temperatureElement = document.querySelector("#temperature span");
-const weatherDescriptionElement = document.querySelector("#weather-description");
-const humidityElement = document.querySelector("#humidity");
-const windSpeedElement = document.querySelector("#wind-speed");
+function hideWeather() {
+  card.hidden = true;
+  clearInterval(clockTimer);
+}
 
-// Chave da API OpenWeatherMap (já com a sua chave)
-const apiKey = "8fddd48f6ae6b2efc8df2c8f6a851add";
+function renderWeather(city, weather) {
+  const label = cityLabel(city);
+  const [description, icon] = weatherCondition(weather.weather_code, weather.is_day);
+  element("city-name").textContent = label;
+  element("weather-icon").textContent = icon;
+  element("weather-description").textContent = description;
+  element("temperature").textContent = formatReading(weather.temperature_2m, "°C");
+  element("apparent").textContent = formatReading(weather.apparent_temperature, "°C");
+  element("humidity").textContent = formatReading(weather.relative_humidity_2m, "%");
+  element("wind-speed").textContent = formatReading(weather.wind_speed_10m, "km/h");
 
-// Variável para controlar o intervalo do relógio
-let clockInterval;
+  const clock = localClock(weather.timezone);
+  const time = element("local-time");
+  time.removeAttribute("datetime");
+  time.textContent = "não disponível";
+  if (clock) {
+    const tick = () => {
+      const value = clock.format(new Date());
+      time.textContent = value;
+      time.dateTime = value;
+    };
+    tick();
+    clockTimer = setInterval(tick, 1000);
+  }
 
-// ----- Funções -----
+  card.hidden = false;
+  status.textContent = `Clima em ${label} carregado.`;
+}
 
-/**
- * Função assíncrona para buscar os dados do tempo na API.
- * Esta versão inclui mais logs no console para facilitar a depuração.
- * @param {string} city - O nome da cidade a ser pesquisada.
- */
-const getWeatherData = async (city) => {
-    // encodeURIComponent garante que caracteres especiais (como 'ã', 'ç', espaços)
-    // sejam codificados corretamente para a URL.
-    const encodedCity = encodeURIComponent(city);
-    const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${encodedCity}&units=metric&appid=${apiKey}&lang=pt_br`;
+async function runRequest(loadingText, run) {
+  currentRequest?.abort();
+  const controller = new AbortController();
+  currentRequest = controller;
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 12000);
 
-    // Log para vermos a URL exata que está sendo chamada no console do navegador
-    console.log("Tentando buscar dados da URL:", apiUrl);
+  hideWeather();
+  errorMessage.textContent = "";
+  status.textContent = loadingText;
 
-    try {
-        const res = await fetch(apiUrl);
-        
-        // Log para vermos o status da resposta da API (ex: 200 para sucesso, 401/404 para erros)
-        console.log("Status da resposta da API:", res.status);
+  try {
+    await run(controller.signal);
+  } catch (error) {
+    if (currentRequest !== controller) return;
+    status.textContent = "";
+    errorMessage.textContent = timedOut
+      ? "A consulta demorou demais. Tente novamente."
+      : error instanceof TypeError
+        ? "Não foi possível conectar. Verifique a internet e tente novamente."
+        : error.message;
+  } finally {
+    clearTimeout(timeout);
+    if (currentRequest === controller) currentRequest = undefined;
+  }
+}
 
-        if (!res.ok) {
-            // Se a resposta não for bem-sucedida, vamos ler a mensagem de erro da API
-            const errorData = await res.json();
-            console.error("Erro da API:", errorData.message);
-            throw new Error(`Erro ${res.status}: ${errorData.message}`);
-        }
-        
-        const data = await res.json();
-        return data;
-    } catch (error) {
-        // Exibe a mensagem de erro genérica para o usuário
-        weatherDataContainer.classList.add("hide");
-        errorMessageContainer.classList.remove("hide");
-        
-        // Loga o erro detalhado no console para o desenvolvedor
-        console.error("Falha na busca pelos dados do tempo:", error);
-        return null;
+async function loadWeather(city, signal) {
+  const weather = await getCurrentWeather(city, signal);
+  if (!signal.aborted) renderWeather(city, weather);
+}
+
+function showMatches(cities) {
+  for (const city of cities) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = cityLabel(city);
+    button.addEventListener("click", () => {
+      for (const other of matchList.querySelectorAll("button")) {
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+      void runRequest("Consultando o tempo…", (signal) => loadWeather(city, signal));
+    });
+    button.setAttribute("aria-pressed", "false");
+    item.append(button);
+    matchList.append(item);
+  }
+  matches.hidden = false;
+  status.textContent = "Há mais de uma cidade com esse nome. Escolha uma opção.";
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const query = input.value.trim();
+  if (query.length < 2) {
+    currentRequest?.abort();
+    currentRequest = undefined;
+    hideWeather();
+    matches.hidden = true;
+    matchList.replaceChildren();
+    status.textContent = "";
+    errorMessage.textContent = "Digite pelo menos dois caracteres do nome da cidade.";
+    input.focus();
+    return;
+  }
+
+  matches.hidden = true;
+  matchList.replaceChildren();
+  void runRequest("Buscando cidades…", async (signal) => {
+    const cities = await searchCities(query, signal);
+    if (signal.aborted) return;
+    if (!cities.length) {
+      status.textContent = "";
+      errorMessage.textContent = "Nenhuma cidade encontrada. Confira o nome e tente de novo.";
+    } else if (cities.length === 1) {
+      status.textContent = "Consultando o tempo…";
+      await loadWeather(cities[0], signal);
+    } else {
+      showMatches(cities);
     }
-};
-
-/**
- * Função para exibir os dados do tempo na tela.
- * @param {object} data - O objeto com os dados retornados pela API.
- */
-const showWeatherData = (data) => {
-    // Esconde a mensagem de erro e exibe o contêiner de dados
-    errorMessageContainer.classList.add("hide");
-    weatherDataContainer.classList.remove("hide");
-
-    // Preenche os elementos HTML com os dados da API
-    cityNameElement.innerText = data.name;
-    countryFlagElement.innerText = data.sys.country;
-    temperatureElement.innerText = parseInt(data.main.temp);
-    weatherDescriptionElement.innerText = data.weather[0].description;
-    weatherIconElement.setAttribute("src", `http://openweathermap.org/img/wn/${data.weather[0].icon}.png`);
-    humidityElement.innerText = data.main.humidity;
-    windSpeedElement.innerText = data.wind.speed;
-
-    // Inicia e atualiza o relógio local
-    const timezoneOffset = data.timezone; // Deslocamento em segundos a partir do UTC
-    updateClock(timezoneOffset);
-    
-    // Limpa qualquer relógio anterior e inicia um novo para a cidade pesquisada
-    if (clockInterval) clearInterval(clockInterval);
-    clockInterval = setInterval(() => updateClock(timezoneOffset), 1000);
-};
-
-
-/**
- * Função para calcular e exibir a hora local da cidade.
- * @param {number} timezoneOffset - Deslocamento do fuso horário em segundos do UTC.
- */
-const updateClock = (timezoneOffset) => {
-    const now = new Date();
-    // Calcula o timestamp UTC (em milissegundos)
-    const utcTimestamp = now.getTime() + (now.getTimezoneOffset() * 60000);
-    // Calcula o timestamp local da cidade pesquisada
-    const localTimestamp = utcTimestamp + (timezoneOffset * 1000);
-    
-    const localDate = new Date(localTimestamp);
-
-    // Formata a hora para HH:MM:SS
-    const hours = String(localDate.getHours()).padStart(2, '0');
-    const minutes = String(localDate.getMinutes()).padStart(2, '0');
-    const seconds = String(localDate.getSeconds()).padStart(2, '0');
-
-    localTimeElement.innerText = `${hours}:${minutes}:${seconds}`;
-};
-
-
-// ----- Eventos -----
-
-// Evento de clique no botão de pesquisar
-searchBtn.addEventListener("click", async (e) => {
-    e.preventDefault(); // Evita que o formulário seja enviado
-    const city = cityInput.value;
-    if (city) {
-        const data = await getWeatherData(city);
-        if (data) {
-            showWeatherData(data);
-        }
-    }
-});
-
-// Evento de pressionar a tecla "Enter" no campo de texto
-cityInput.addEventListener("keyup", (e) => {
-    if (e.code === "Enter") {
-        const city = e.target.value;
-        if (city) {
-            searchBtn.click(); // Simula um clique no botão de pesquisa
-        }
-    }
+  });
 });

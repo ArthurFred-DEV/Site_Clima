@@ -1,217 +1,129 @@
-/* Configurações gerais e importação de fonte */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
+:root {
+  color-scheme: light;
+  --ink: #172b40;
+  --muted: #4c6275;
+  --accent: #165783;
+  --panel: #f0f7fc;
+  --border: #bbd0df;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #dbeffc;
 }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
-    background: linear-gradient(135deg, #62a5fe, #a0c4ff);
-    
-    background-image:
-        url('weather-report.jpg'),
-        url('cloud.png'),
-        url('cloud.png'),
-        url('cloud.png'),
-        url('cloud.png'),
-        linear-gradient(135deg, #62a5fe, #a0c4ff);
-
-    background-position:
-        top left,
-        90% 20%,
-        15% 85%,
-        70% 75%,
-        85% 95%,
-        0 0;            
-
-    background-repeat: no-repeat;
-    
-    background-size:
-        500px,
-        300px,
-        250px,
-        200px,
-        150px,
-        auto;
-    
-    background-attachment: fixed;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 20px;
-    overflow: hidden; 
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  padding: clamp(12px, 4vw, 36px);
+  background:
+    url("cloud.png") right 8vw top 10vh / clamp(100px, 22vw, 270px) auto no-repeat,
+    linear-gradient(140deg, #c9e7fd, #eaf7ff 65%, #c2d8ed);
 }
 
-/* Contêiner principal do aplicativo */
 .container {
-    background-color: rgba(255, 255, 255, 0.9);
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    width: 100%;
-    max-width: 500px;
-    text-align: center;
-    z-index: 10;
+  width: min(100%, 35rem);
+  min-width: 0;
+  padding: clamp(16px, 5vw, 34px);
+  border: 1px solid #d5e4ef;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 16px 48px #163e671c;
+  overflow-wrap: anywhere;
 }
 
-/* Estilos da barra de pesquisa */
-.search-container {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
+p, h1, h2 { margin: 0; }
+.eyebrow {
+  color: var(--accent);
+  font-size: .8rem;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
 }
 
-#city-input {
-    flex-grow: 1;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 16px;
-    outline: none;
+h1 {
+  margin-block: 4px 6px;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.1;
 }
 
-#search-btn {
-    padding: 12px 15px;
-    background-color: #62a5fe;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
-    transition: background-color 0.3s ease;
+h2 { font-size: 1.12rem; }
+.intro, .muted { color: var(--muted); }
+
+form { margin-top: 24px; }
+label { display: block; font-weight: 650; margin-bottom: 6px; }
+.search-row { display: flex; gap: 8px; }
+
+input, button {
+  min-height: 44px;
+  padding: 9px 12px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 9px;
 }
 
-#search-btn:hover {
-    background-color: #4a90e2;
+input { flex: 1; min-width: 0; color: var(--ink); background: #fff; }
+button { cursor: pointer; }
+button[type="submit"] {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+button[type="submit"]:hover { background: #104468; }
+:where(button, input, a):focus-visible {
+  outline: 3px solid #146fbb;
+  outline-offset: 3px;
 }
 
-/* Estilos da seção de dados do tempo */
+.feedback:not(:empty) { margin-top: 12px; color: var(--muted); }
+.feedback.error:not(:empty) { color: #9a3028; }
+#matches, #weather-data { margin-top: 18px; }
+#match-list {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+#match-list button {
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  background: var(--panel);
+}
+#match-list button:is(:hover, [aria-pressed="true"]) { background: #d8edf9; }
+
 #weather-data {
-    border-top: 1px solid #ddd;
-    padding-top: 20px;
+  padding: clamp(12px, 4vw, 20px);
+  border: 1px solid #d5e4ef;
+  border-radius: 14px;
+  background: var(--panel);
 }
-
-.city-info h2 {
-    font-size: 24px;
-    margin-bottom: 5px;
-}
-
-#local-time {
-    font-size: 18px;
-    color: #555;
-    margin-bottom: 20px;
-}
-
+#weather-data h2 { font-size: 1.25rem; }
 .weather-main {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.2;
 }
-
-#weather-icon {
-    width: 80px;
-    height: 80px;
-}
-
-#temperature span {
-    font-size: 48px;
-    font-weight: 600;
-}
-
-#weather-description {
-    font-size: 18px;
-    text-transform: capitalize;
-    color: #333;
-    margin-bottom: 20px;
-}
-
 .weather-details {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    border-top: 1px solid #ddd;
-    padding-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 10px;
+  margin-bottom: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
-
-.detail {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.detail i {
-    font-size: 24px;
-    color: #62a5fe;
-}
-
-/* Classes de utilidade */
-.hide {
-    display: none;
-}
-
-/* ==============================================
-=== SECÇÃO DE RESPONSIVIDADE PARA DISPOSITIVOS MÓVEIS ===
-==============================================
-*/
-
-/* Usaremos um ponto de quebra (breakpoint) mais comum, como 600px */
-@media (max-width: 600px) {
-    /* Ajusta o padding do corpo para ecrãs menores */
-    body {
-        padding: 15px;
-    }
-
-    /* Reduz o padding interno do contêiner principal */
-    .container {
-        padding: 20px;
-    }
-
-    /* Diminui o tamanho das fontes principais para melhor leitura */
-    .city-info h2 {
-        font-size: 20px;
-    }
-
-    #local-time {
-        font-size: 16px;
-    }
-
-    #temperature span {
-        font-size: 40px; /* Reduz a temperatura para não ocupar tanto espaço */
-    }
-
-    #weather-description {
-        font-size: 16px;
-    }
-
-    /* Faz com que os detalhes (umidade e vento) fiquem um debaixo do outro */
-    .weather-details {
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    /* Ajusta os tamanhos e posições das imagens de fundo para mobile */
-    body {
-        background-size:
-            350px,              /* Personagem */
-            150px,              /* Nuvem 1 */
-            120px,              /* Nuvem 2 */
-            100px,              /* Nuvem 3 */
-            80px,               /* Nuvem 4 */
-            auto;
-        
-        background-position:
-            top -40px left -60px, /* Empurra o personagem um pouco para fora */
-            95% 15%,             /* Nuvem 1 */
-            15% 85%,             /* Nuvem 2 */
-            70% 75%,             /* Nuvem 3 */
-            85% 95%,             /* Nuvem 4 */
-            0 0;
-    }
-}
+dt { font-size: .85rem; color: var(--muted); }
+dd { margin: 0; font-weight: 700; }
+footer { margin-top: 20px; color: var(--muted); font-size: .85rem; }
+footer a { color: var(--accent); }
