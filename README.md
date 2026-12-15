@@ -1,8 +1,10 @@
 # Site Clima
 
-**JavaScript · OpenWeather · HTML · CSS**
+**JavaScript · Open-Meteo · HTML · CSS**
 
 Consulte as condições atuais e a hora local de uma cidade na mesma tela. O painel reúne temperatura em °C, descrição do tempo em português, umidade, vento e código do país.
+
+[Abrir o Site Clima](https://arthurfred-dev.github.io/Site_Clima/)
 
 ## Experimente
 
@@ -15,20 +17,14 @@ git clone https://github.com/ArthurFred-DEV/Site_Clima.git
 cd Site_Clima
 ```
 
-1. Obtenha uma chave para o serviço de [condições atuais da OpenWeather](https://openweathermap.org/current).
-2. Na sua cópia local de [script.js](./script.js), substitua o valor de `apiKey` pela sua chave.
-3. Abra [index.html](./index.html) no navegador com acesso à internet e faça uma busca.
+Abra [index.html](./index.html) no navegador com acesso à internet. O site funciona sem cadastro, chave de API ou instalação de dependências.
 
-> A chave usada pelo JavaScript fica visível no navegador. Mantenha sua chave fora dos commits. Para uma implantação pública, faça a consulta por meio de um servidor que guarde a credencial.
+## Como funciona
 
-## Da busca ao relógio
+1. [script.js](./script.js) pesquisa o nome da cidade na [API de geocodificação](https://open-meteo.com/en/docs/geocoding-api). Para limitar a busca por país, use o código de duas letras, como em `Paris, FR`.
+2. Com as coordenadas do primeiro resultado, o site consulta as [condições atuais](https://open-meteo.com/en/docs) e traduz o código meteorológico para uma descrição em português. A temperatura é arredondada e o vento é exibido em km/h.
+3. O relógio usa o fuso da cidade com `Intl.DateTimeFormat`. A hora avança a cada segundo, e os dados meteorológicos são atualizados a cada pesquisa.
 
-| Etapa | Implementação |
-| --- | --- |
-| Busca | `getWeatherData()` codifica o nome da cidade e consulta a API com `fetch`, unidades métricas e idioma `pt_br`. |
-| Exibição | `showWeatherData()` preenche o painel com os dados recebidos. Se a consulta falhar, a interface oculta o painel e exibe um aviso. |
-| Hora local | `updateClock()` aplica a diferença em relação ao UTC. A cada busca bem-sucedida, o script cancela o temporizador anterior. |
+## Fontes
 
-O relógio avança a cada segundo sem novas requisições. Os dados meteorológicos são atualizados quando você pesquisa novamente.
-
-O [CSS](./style.css) adapta o fundo para telas de até 600 px. Os ícones de busca, localização, umidade e vento vêm do Font Awesome.
+Dados de [Open-Meteo](https://open-meteo.com/) e [GeoNames](https://www.geonames.org/) sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A versão gratuita da API tem [limites de uso e destina-se a projetos não comerciais](https://open-meteo.com/en/terms).
